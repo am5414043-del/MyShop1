@@ -1,0 +1,146 @@
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(270deg, #1a8c3a, #a6d94a, #1a8c3a);
+        background-size: 400% 400%;
+        animation: bgAnimation 10s ease infinite;
+    }
+
+    @keyframes bgAnimation {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .container {
+        max-width: 1000px;
+        margin: 30px auto;
+        padding: 20px;
+        background-color: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 4px 10px rgba(0, 128, 0, 0.1);
+        border-radius: 12px;
+    }
+
+    .typing-heading1 {
+        text-align: center;
+        color: #006400;
+        font-size: 32px;
+        margin-bottom: 20px;
+        min-height: 40px;
+    }
+
+    .typing-heading2 {
+        color: #228B22;
+        font-size: 24px;
+        margin-top: 30px;
+        min-height: 30px;
+    }
+
+    .typing {
+        font-size: 18px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        min-height: 30px;
+    }
+</style>
+
+
+
+<div class="container">
+    <!-- Typing elements -->
+    {% if main_heading %}
+        <h1 class="typing-heading1" data-text="{{ main_heading }}"></h1>
+    {% endif %}
+
+    {% if subheading1 %}
+        <h2 class="typing-heading2" data-text="{{ subheading1 }}"></h2>
+        <p class="typing" data-text="{{ content1 }}"></p>  
+    {% endif %}
+
+    {% if subheading2 %}
+        <h2 class="typing-heading2" data-text="{{ subheading2 }}"></h2>
+        <p class="typing" data-text="{{ content2 }}"></p>
+    {% endif %}
+
+    {% if subheading3 %}
+        <h2 class="typing-heading2" data-text="{{ subheading3 }}"></h2>
+        <p class="typing" data-text="{{ content3 }}"></p>
+    {% endif %}
+
+    {% if subheading4 %}
+        <h2 class="typing-heading2" data-text="{{ subheading4 }}"></h2>
+        <p class="typing" data-text="{{ content4 }}"></p>
+    {% endif %}
+
+    {% if subheading5 %}
+        <h2 class="typing-heading2" data-text="{{ subheading5 }}"></h2>
+        <p class="typing" data-text="{{ content5 }}"></p>
+    {% endif %}
+
+    {% if subheading6 %}
+        <h2 class="typing-heading2" data-text="{{ subheading6 }}"></h2>
+        <p class="typing" data-text="{{ content6 }}"></p>
+    {% endif %}
+
+    {% if subheading7 %}
+        <h2 class="typing-heading2" data-text="{{ subheading7 }}"></h2>
+        <p class="typing" data-text="{{ content7 }}"></p>
+    {% endif %}
+
+    {% if subheading8 %}
+        <h2 class="typing-heading2" data-text="{{ subheading8 }}"></h2>
+        <p class="typing" data-text="{{ content8 }}"></p>
+    {% endif %}
+</div>
+
+<script>
+    function typeText(element, text, delay = 20, callback = null) {
+        let i = 0;
+        function type() {
+            if (i < text.length) {
+                element.textContent += text.charAt(i);
+                i++;
+                setTimeout(type, delay);
+            } else if (callback) {
+                callback();
+            }
+        }
+        type();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const containers = document.querySelectorAll('.container');
+
+        containers.forEach(container => {
+            const elements = [];
+
+            // is container ka h1
+            const h1 = container.querySelector('.typing-heading1');
+            if (h1) elements.push(h1);
+
+            // is container ke sare h2 + p
+            const h2s = container.querySelectorAll('.typing-heading2');
+            const ps = container.querySelectorAll('.typing');
+
+            for (let i = 0; i < h2s.length; i++) {
+                elements.push(h2s[i]);
+                if (ps[i]) {
+                    elements.push(ps[i]);
+                }
+            }
+
+            // typing sequence start
+            let index = 0;
+            function startNext() {
+                if (index >= elements.length) return;
+                const el = elements[index];
+                const text = el.getAttribute('data-text');
+                index++;
+                typeText(el, text, 20, startNext);
+            }
+            startNext();
+        });
+    });
+</script>

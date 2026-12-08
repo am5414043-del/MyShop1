@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Farming Page with Gradient Buttons</title>
+  <style>
+    /* Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body, html {
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff;
+    }
+
+    /* Background image */
+    body {
+      background: url('/static/images/home3.jpg') no-repeat center center/cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      text-align: center;
+    }
+
+    /* Overlay */
+    body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 50, 0, 0.5);
+      z-index: 0;
+    }
+
+    /* Main container */
+    .content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+    }
+
+    /* Heading styles */
+    .heading {
+      font-size: 4.5rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: gold;
+      letter-spacing: 3px;
+      text-shadow: 0 0 25px rgba(255,215,0,0.8), 0 0 40px rgba(255,215,0,0.6);
+      animation: fadeIn 2s ease-in-out;
+      line-height: 1.2;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-50px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Button container */
+    .button-container {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Gradient button styles */
+    .gradient-btn {
+      padding: 15px 40px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      color: white;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      transition: all 0.4s ease;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      background-size: 200% 200%;
+    }
+
+    /* Button 1 - Buy Product */
+    .btn-buy {
+      background: linear-gradient(45deg, #00b09b, #96c93d);
+      background-position: 0% 50%;
+    }
+    .btn-buy:hover {
+      background-position: 100% 50%;
+      box-shadow: 0 6px 20px #96c93d;
+      transform: scale(1.05);
+    }
+
+    /* Button 2 - Soil Testing */
+    .btn-soil {
+      background: linear-gradient(45deg, #11998e, #38ef7d);
+      background-position: 0% 50%;
+    }
+    .btn-soil:hover {
+      background-position: 100% 50%;
+      box-shadow: 0 6px 20px #38ef7d;
+      transform: scale(1.05);
+    }
+
+    /* Button 3 - Agri Advisor */
+    .btn-advisor {
+      background: linear-gradient(45deg, #f7971e, #ffd200);
+      background-position: 0% 50%;
+    }
+    .btn-advisor:hover {
+      background-position: 100% 50%;
+      box-shadow: 0 6px 20px #ffd200;
+      transform: scale(1.05);
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .heading {
+        font-size: 2.5rem;
+      }
+      .button-container {
+        flex-direction: column;
+        gap: 20px;
+      }
+      .gradient-btn {
+        width: 80%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="content">
+    <h1 class="heading">
+      Welcome to <br> The World of Agriculture
+    </h1>
+
+    <div class="button-container">
+      <a href="{% url 'home' %}">
+        <button class="gradient-btn btn-buy">Buy Product</button>
+      </a>
+      <a href="{% url 'agri_chatbot' %}">
+        <button class="gradient-btn btn-advisor">Agri Advisor</button>
+      </a>
+      <a href="{% url 'soil_testing' %}">
+        <button class="gradient-btn btn-soil">Soil Testing</button>
+      </a>
+      
+    </div>
+  </div>
+</body>
+</html>

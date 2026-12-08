@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="search-results-page">
+    <div class="search-header">
+        <h2 class="search-title">🔍 Search Results for "{{ query }}"</h2>
+        <p class="search-count">{% if results %}{{ results|length }} products found{% else %}No products found{% endif %}</p>
+    </div>
+
+    {% if results %}
+    <div class="search-grid">
+        {% for result in results %}
+        <div class="product-card">
+            <div class="discount-badge">{{ result.product.discount }}% Off</div>
+            <div class="product-image-wrapper">
+                <img src="{{ result.product.image.url }}" alt="{{ result.product.name }}" class="product-img">
+            </div>
+            <div class="product-info">
+                <h3 class="product-name">{{ result.product.name }}</h3>
+                <div class="product-price">
+                    <span class="discounted-price">Rs. {{ result.product.discounted_price }}</span>
+                    <span class="original-price">Rs. {{ result.product.original_price }}</span>
+                </div>
+                <!-- Buy Now Button -->
+                <a href="{% url 'product_detail' result.category result.product.id %}" class="buy-btn">Buy Now</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-results">
+        <h3>No Results Found</h3>
+        <p>Sorry, we couldn't find any products matching "{{ query }}".</p>
+        <a href="{% url 'product_list' %}" class="back-to-shop">← Back to Shop</a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+/* Search Results Page */
+.search-results-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Grid Layout */
+.search-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 25px;
+}
+
+/* Product Card */
+.product-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    transition: all 0.3s ease-in-out;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    box-shadow: 0px 6px 15px rgba(0,0,0,0.1);
+}
+
+/* Hover border gradient */
+.product-card:hover {
+    border: 2px solid;
+    border-image-slice: 1;
+    border-width: 2px;
+    border-image-source: linear-gradient(90deg, #2ecc71, #f1c40f);
+    transform: translateY(-6px);
+}
+
+/* Discount badge */
+.discount-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: #e74c3c;
+    color: #fff;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+/* Product Image */
+.product-image-wrapper {
+    width: 100%;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+.product-img {
+    max-height: 180px;
+    object-fit: contain;
+}
+
+/* Product Info */
+.product-name {
+    font-size: 1.1em;
+    font-weight: 600;
+    margin: 10px 0;
+    color: #2c3e50;
+}
+.product-price {
+    margin-bottom: 15px;
+}
+.discounted-price {
+    color: #27ae60;
+    font-weight: bold;
+    margin-right: 8px;
+    font-size: 1.1em;
+}
+.original-price {
+    text-decoration: line-through;
+    color: #888;
+}
+
+/* Buy Button */
+.buy-btn {
+    display: inline-block;
+    background: linear-gradient(90deg, #2ecc71, #f1c40f);
+    color: white;
+    text-decoration: none;
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+.buy-btn:hover {
+    background: linear-gradient(90deg, #27ae60, #f39c12);
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .search-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 576px) {
+    .search-grid {
+        grid-template-columns: repeat(1, 1fr);
+    }
+}
+</style>
+{% endblock %}

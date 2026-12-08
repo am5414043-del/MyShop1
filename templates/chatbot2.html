@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kisan Smart Assistant</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f2fff2;
+      padding: 20px;
+    }
+    #chatbox {
+      max-width: 1000px;
+      margin: auto;
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px #b2dfdb;
+    }
+    h2 {
+      text-align: center;
+      color: #2e7d32;
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+    .chat {
+      margin: 15px 0;
+      font-size: 18px;
+    }
+    .bot {
+      text-align: left;
+      color: #2e7d32;
+    }
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .option-btn {
+      background-color: #e8f5e9;
+      color: #1b5e20;
+      border: 1px solid #c8e6c9;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background-color 0.3s;
+      flex: 1 1 auto;
+      min-width: 220px;
+      text-align: center;
+    }
+    .option-btn:hover {
+      background-color: #c5e1a5;
+    }
+    #userInputContainer {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+    }
+    #userInput {
+      flex: 1;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #c8e6c9;
+    }
+    #sendBtn {
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #2e7d32;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    #sendBtn:hover {
+      background-color: #1b5e20;
+    }
+    @media (max-width: 600px) {
+      .option-btn {
+        min-width: 100%;
+      }
+      #userInputContainer {
+        flex-direction: column;
+      }
+      #sendBtn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="chatbox">
+  <h2>🌾 किसान स्मार्ट सहायक </h2>
+  <div id="chatlog"></div>
+
+  <div id="userInputContainer" style="display:none;">
+    <input type="text" id="userInput" placeholder="अपना सवाल यहाँ लिखें..." />
+    <button id="sendBtn">भेजें</button>
+  </div>
+</div>
+
+<script>
+  const chatlog = document.getElementById("chatlog");
+  const userInputContainer = document.getElementById("userInputContainer");
+  const userInput = document.getElementById("userInput");
+  const sendBtn = document.getElementById("sendBtn");
+
+  const mainOptions = [
+    { text: "🌱 फसल", key: "crop" },
+    { text: "🧪 उर्वरक", key: "fertilizer" },
+    { text: "🐛 कीट/रोग", key: "pest" },
+  ];
+
+  const cropsList = [
+    "🌾 गेहूं",
+    "🌿 ज्वार",
+    "🌽 बाजरा",
+    "🌽 मक्का",
+    "🧅 प्याज",
+    "🌰 तूर",
+    "🌿 कपास"
+  ];
+
+  // Crop-wise fertilizer recommendation
+  const fertilizerData = {
+    "🌾 गेहूं": "गेहूं के लिए NPK 120:60:40 अनुपात वाला उर्वरक दें। मिट्टी परीक्षण के अनुसार समायोजन करें।",
+    "🌿 ज्वार": "ज्वार में नाइट्रोजन और फास्फोरस की मात्रा बढ़ाएं। NPK अनुपात 100:50:30 उपयुक्त है।",
+    "🌽 बाजरा": "बाजरे के लिए सल्फर और पोटैशियम युक्त उर्वरक उपयोग करें। मिट्टी की क्षारीयता पर ध्यान दें।",
+    "🌽 मक्का": "मक्का के लिए NPK 150:75:50 अनुपात में उर्वरक दें। सिंचाई के साथ समायोजन करें।",
+    "🧅 प्याज": "प्याज में पोटैशियम की जरूरत ज्यादा होती है। NPK 80:50:60 अनुपात से दें।",
+    "🌰 तूर": "तूर के लिए नाइट्रोजन कम और फास्फोरस व पोटैशियम ज्यादा देना चाहिए। NPK 50:70:60 उपयुक्त है।",
+    "🌿 कपास": "कपास के लिए नाइट्रोजन, फास्फोरस और पोटैशियम का संतुलित उपयोग आवश्यक है। NPK 120:60:60 अनुपात उपयुक्त है।"
+  };
+
+  // Pest-wise insecticide recommendation
+  const pestData = {
+    "थ्रिप्स": "इमिडाक्लोप्रिड या स्पाइनोसेड का छिड़काव करें।",
+    "कीरा": "साइपरमेथ्रिन या डाईमेथोएट प्रभावी हैं।",
+    "फफूंदी रोग": "कार्बेन्डाजिम या मेटालेक्सिल युक्त दवाओं का प्रयोग करें।",
+    "पत्ता झुलसा": "मैनकोजेब या फफूंदीरोधी स्प्रे करें।",
+    "डाउनी मिल्ड्यू": "मेटालेक्सिल युक्त दवा का छिड़काव करें।",
+    "कपास के कीट": "कपास में हेलिकवर्टा, बुलफॉर्म और सिकोलेक्सिस कीटों के लिए थायोमेथॉक्सम या फोसमिथियोन का छिड़काव करें।"
+  };
+
+  // Crop specific questions with answers
+  const cropData = {
+    "🌾 गेहूं": {
+      qna: [
+        {
+          q: "मेरी फसल में पत्तियाँ खराब हो रही हैं, इसका क्या कारण है?",
+          a: "कारण: पत्तियाँ खराब होने के कई कारण हो सकते हैं जैसे पोषण की कमी, कीट, रोग, जलभराव या जल stress। मिट्टी परीक्षण कराएं और आवश्यक पोषक तत्व दें। ज़्यादा बारिश हो सकती है। सलाह: बारिश ज्यादा गिरना हो सकता है।"
+        },
+        {
+          q: "पत्तियों पर थ्रिप्स लग रहे हैं, क्या कीटनाशक छिड़कना चाहिए?",
+          a: "थ्रिप्स के लिए इमिडाक्लोप्रिड या स्पाइनोसेड जैसे कीटनाशक प्रभावी होते हैं। निर्देशानुसार प्रयोग करें। कीटनाशक सुझाव: Reged + M-45 छिड़काव करें।"
+        },
+        {
+          q: "फसल के मूल मजबूत क्यों नहीं हैं?",
+          a: "मूल कमजोर होने का कारण पोषण की कमी, जल निकासी समस्या या कीट संक्रमण हो सकता है। उचित जैविक खाद और जल प्रबंधन करें। उर्वरक सुझाव: DAP और SSP का प्रयोग करें।"
+        },
+        {
+          q: "फसल के पत्ते क्यों कट रहे हैं?",
+          a: "यह तितलियों या लेपिडोप्टेरा कीटों के कारण हो सकता है। कीटनाशक का छिड़काव करें। कीटनाशक सुझाव: Merger + Admire का छिड़काव करें।"
+        },
+        {
+          q: "फसल पर फफूंदी (फंगस) का हमला क्यों होता है?",
+          a: "अधिक नमी, खराब जल निकासी और असंतुलित पोषण फफूंदी रोग के कारण होते हैं। फफूंदीरोधी दवाओं का छिड़काव करें। कीटनाशक सुझाव: Merger + M-45 का छिड़काव करें।"
+        },
+        {
+          q: "फसल की लंबाई क्यों नहीं बढ़ रही है?",
+          a: "यह पोषण, पानी, प्रकाश या तापमान की कमी से हो सकता है। मिट्टी परीक्षण कर उचित उर्वरक और सिंचाई करें। उर्वरक सुझाव: 24:24:0 + यूरिया (Urea) दें।"
+        }
+      ]
+    },
+    "🌿 ज्वार": {
+      qna: [
+        {
+          q: "मेरी फसल में पत्तियाँ खराब हो रही हैं, इसका क्या कारण है?",
+          a: "कारण: पत्तियाँ खराब होने के कई कारण हो सकते हैं जैसे पोषण की कमी, कीट, रोग, जलभराव या जल stress। मिट्टी परीक्षण कराएं और आवश्यक पोषक तत्व दें। ज़्यादा बारिश हो सकती है। सलाह: Mass Plus + Polozap का छिड़काव करें ।"
+        },
+        {
+          q: "पत्तियों पर थ्रिप्स लग रहे हैं, क्या कीटनाशक छिड़कना चाहिए?",
+          a: "थ्रिप्स के लिए इमिडाक्लोप्रिड या स्पाइनोसेड जैसे कीटनाशक प्रभावी होते हैं। निर्देशानुसार प्रयोग करें। कीटनाशक सुझाव: Atonic + Matco छिड़काव करें।"
+        },
+        {
+          q: "फसल के मूल मजबूत क्यों नहीं हैं?",
+          a: "मूल कमजोर होने का कारण पोषण की कमी, जल निकासी समस्या या कीट संक्रमण हो सकता है। उचित जैविक खाद और जल प्रबंधन करें। उर्वरक सुझाव: 18:18:10 + SSP + Zinc का प्रयोग करें।"
+        },
+        {
+          q: "फसल के पत्ते क्यों कट रहे हैं?",
+          a: "यह तितलियों या लेपिडोप्टेरा कीटों के कारण हो सकता है। कीटनाशक का छिड़काव करें। कीटनाशक सुझाव: Simodis + Z-78 का छिड़काव करें।"
+        },
+        {
+          q: "फसल पर फफूंदी (फंगस) का हमला क्यों होता है?",
+          a: "अधिक नमी, खराब जल निकासी और असंतुलित पोषण फफूंदी रोग के कारण होते हैं। फफूंदीरोधी दवाओं का छिड़काव करें। कीटनाशक सुझाव: Z-78 + Merger + M-45 का छिड़काव करें।"
+        },
+        {
+          q: "फसल की लंबाई क्यों नहीं बढ़ रही है?",
+          a: "यह पोषण, पानी, प्रकाश या तापमान की कमी से हो सकता है। मिट्टी परीक्षण कर उचित उर्वरक और सिंचाई करें। उर्वरक सुझाव: SSP + यूरिया (Urea) दें।"
+        }
+      ]
+    },
+    "🌽 बाजरा": {
+      qna: [
+        {
+          q: "मेरी फसल में पत्तियाँ खराब हो रही हैं, इसका क्या कारण है?",
+          a: "कारण: पत्तियाँ खराब होने के कई कारण हो सकते हैं जैसे पोषण की कमी, कीट, रोग, जलभराव या जल stress। मिट्टी परीक्षण कराएं और आवश्यक पोषक तत्व दें। ज़्यादा बारिश हो सकती है। सलाह: Mass Plus + Polozap का छिड़काव करें।"
+        },
+        {
+          q: "पत्तियों पर थ्रिप्स लग रहे हैं, क्या कीटनाशक छिड़कना चाहिए?",
+          a: "थ्रिप्स के लिए इमिडाक्लोप्रिड या स्पाइनोसेड जैसे कीटनाशक प्रभावी होते हैं। निर्देशानुसार प्रयोग करें। कीटनाशक सुझाव: Atonic + Matco छिड़काव करें।"
+        },
+        {
+          q: "फसल के मूल मजबूत क्यों नहीं हैं?",
+          a: "मूल कमजोर होने का कारण पोषण की कमी, जल निकासी समस्या या कीट संक्रमण हो सकता है। उचित जैविक खाद और जल प्रबंधन करें। उर्वरक सुझाव: 18:18:10 + SSP + Zinc का प्रयोग करें।"
+        },
+        {
+          q: "फसल के पत्ते क्यों कट रहे हैं?",
+          a: "यह तितलियों या लेपिडोप्टेरा कीटों के कारण हो सकता है। कीटनाशक का छिड़काव करें। कीटनाशक सुझाव: Simodis + Z-78 का छिड़काव करें।"
+        },
+        {
+          q: "फसल पर फफूंदी (फंगस) का हमला क्यों होता है?",
+          a: "अधिक नमी, खराब जल निकासी और असंतुलित पोषण फफूंदी रोग के कारण होते हैं। फफूंदीरोधी दवाओं का छिड़काव करें। कीटनाशक सुझाव: Z-78 + Merger + M-45 का छिड़काव करें।"
+        },
+        {
+          q: "फसल की लंबाई क्यों नहीं बढ़ रही है?",
+          a: "यह पोषण, पानी, प्रकाश या तापमान की कमी से हो सकता है। मिट्टी परीक्षण कर उचित उर्वरक और सिंचाई करें। उर्वरक सुझाव: SSP + यूरिया (Urea) दें।"
+        }
+      ]
+    },
+    "🌽 मक्का": {
+      qna: [
+        {
+          q: "मेरी फसल में पत्तियाँ खराब हो रही हैं, इसका क्या कारण है?",
+          a: "कारण: पत्तियाँ खराब होने के कई कारण हो सकते हैं जैसे पोषण की कमी, कीट, रोग, जलभराव या जल stress। मिट्टी परीक्षण कराएं और आवश्यक पोषक तत्व दें। ज़्यादा बारिश हो सकती है। सलाह:Z -75 का छिड़काव करें।"
+        },
+        {
+          q: "पत्तियों पर थ्रिप्स लग रहे हैं, क्या कीटनाशक छिड़कना चाहिए?",
+          a: "थ्रिप्स के लिए इमिडाक्लोप्रिड या स्पाइनोसेड जैसे कीटनाशक प्रभावी होते हैं। निर्देशानुसार प्रयोग करें। कीटनाशक सुझाव: Deligate + Urea छिड़काव करें।"
+        },
+        {
+          q: "फसल के मूल मजबूत क्यों नहीं हैं?",
+          a: "मूल कमजोर होने का कारण पोषण की कमी, जल निकासी समस्या या कीट संक्रमण हो सकता है। उचित जैविक खाद और जल प्रबंधन करें। उर्वरक सुझाव: 18:18:10 + Sulphur का प्रयोग करें।"
+        },
+        {
+          q: "फसल के पत्ते क्यों कट रहे हैं?",
+          a: "यह तितलियों या लेपिडोप्टेरा कीटों के कारण हो सकता है। कीटनाशक का छिड़काव करें। कीटनाशक सुझाव: Z-78 + M-45 का छिड़काव करें।"
+        },
+        {
+          q: "फसल पर फफूंदी (फंगस) का हमला क्यों होता है?",
+          a: "अधिक नमी, खराब जल निकासी और असंतुलित पोषण फफूंदी रोग के कारण होते हैं। फफूंदीरोधी दवाओं का छिड़काव करें। कीटनाशक सुझाव: Z-78 + M-45 का छिड़काव करें।"
+        },
+        {
+          q: "फसल की लंबाई क्यों नहीं बढ़ रही है?",
+          a: "यह पोषण, पानी, प्रकाश या तापमान की कमी से हो सकता है। मिट्टी परीक्षण कर उचित उर्वरक और सिंचाई करें। उर्वरक सुझाव: Zinc + यूरिया (Urea) दें।"
+        }
+      ]
+    },
+    "🧅 प्याज": {
+      qna: [
+        {
+          q: "मेरी फसल में पत्तियाँ खराब हो रही हैं, इसका क्या कारण है?",
+          a: "कारण:पत्तियाँ खराब होने के कई कारण हो सकते हैं जैसे पोषण की कमी, कीट, रोग, जलभराव या जल stress। मिट्टी परीक्षण कराएं और आवश्यक पोषक तत्व दें। ज़्यादा बारिश हो सकती है। सलाह: Canon + Sprint ।"
+        },
+        {
+          q: "पत्तियों पर थ्रिप्स लग रहे हैं, क्या कीटनाशक छिड़कना चाहिए?",
+          a: "थ्रिप्स के लिए इमिडाक्लोप्रिड या स्पाइनोसेड जैसे कीटनाशक प्रभावी होते हैं। निर्देशानुसार प्रयोग करें। कीटनाशक सुझाव: Ulala + M-45 + 19:19:19 का छिड़काव करें।"
+        },
+        {
+          q: "फसल के मूल मजबूत क्यों नहीं हैं?",
+          a: "मूल कमजोर होने का कारण पोषण की कमी, जल निकासी समस्या या कीट संक्रमण हो सकता है। उचित जैविक खाद और जल प्रबंधन करें। उर्वरक सुझाव: 9:24:24 + SSP का प्रयोग करें।"
+        },
+        {
+          q: "फसल के पत्ते क्यों कट रहे हैं?",
+          a: "यह तितलियों या लेपिडोप्टेरा कीटों के कारण हो सकता है। कीटनाशक का छिड़काव करें। कीटनाशक सुझाव: Ulala / Karate + Matco 15 का छिड़काव करें।"
+        },
+        {
+          q: "फसल पर फफूंदी (फंगस) का हमला क्यों होता है?",
+          a: "अधिक नमी, खराब जल निकासी और असंतुलित पोषण फफूंदी रोग के कारण होते हैं। फफूंदीरोधी दवाओं का छिड़काव करें। कीटनाशक सुझाव: Sprint + Matco का छिड़काव करें।"
+        },
+        {
+          q: "फसल की लंबाई क्यों नहीं बढ़ रही है?",
+          a: "यह पोषण, पानी, प्रकाश या तापमान की कमी से हो सकता है। मिट्टी परीक्षण कर उचित उर्वरक और सिंचाई करें। उर्वरक सुझाव: 8:21:21 + यूरिया (Urea) + Potash दें।"
+        }
+      ]
+    },
+    "🌰 तूर": {
+      qna: [
+        {
+          q: "मेरी फसल में पत्तियाँ खराब हो रही हैं, इसका क्या कारण है?",
+          a: "कारण: पत्तियाँ खराब होने के कई कारण हो सकते हैं जैसे पोषण की कमी, कीट, रोग, जलभराव या जल stress। मिट्टी परीक्षण कराएं और आवश्यक पोषक तत्व दें। ज़्यादा बारिश हो सकती है। सलाह: Profex Super + Avtar का छिड़काव करें।"
+        },
+        {
+          q: "पत्तियों पर थ्रिप्स लग रहे हैं, क्या कीटनाशक छिड़कना चाहिए?",
+          a: "थ्रिप्स के लिए इमिडाक्लोप्रिड या स्पाइनोसेड जैसे कीटनाशक प्रभावी होते हैं। निर्देशानुसार प्रयोग करें। कीटनाशक सुझाव: Simodis + Merger का छिड़काव करें।"
+        },
+        {
+          q: "फसल के मूल मजबूत क्यों नहीं हैं?",
+          a: "मूल कमजोर होने का कारण पोषण की कमी, जल निकासी समस्या या कीट संक्रमण हो सकता है। उचित जैविक खाद और जल प्रबंधन करें। उर्वरक सुझाव: 20:20:0:13 + Sulphur का छिड़काव करें ।"
+        },
+        {
+          q: "फसल के पत्ते क्यों कट रहे हैं?",
+          a: "यह तितलियों या लेपिडोप्टेरा कीटों के कारण हो सकता है। कीटनाशक का छिड़काव करें। कीटनाशक सुझाव: Merger + Profex Super का छिड़काव करें।"
+        },
+        {
+          q: "फसल पर फफूंदी (फंगस) का हमला क्यों होता है?",
+          a: "अधिक नमी, खराब जल निकासी और असंतुलित पोषण फफूंदी रोग के कारण होते हैं। फफूंदीरोधी दवाओं का छिड़काव करें। कीटनाशक सुझाव: Merger + Avtar + Z-78 का छिड़काव करें।"
+        },
+        {
+          q: "फसल की लंबाई क्यों नहीं बढ़ रही है?",
+          a: "यह पोषण, पानी, प्रकाश या तापमान की कमी से हो सकता है। मिट्टी परीक्षण कर उचित उर्वरक और सिंचाई करें। उर्वरक सुझाव: 18:18:10 + यूरिया (Urea) + SSP दें।"
+        }
+      ]
+    },
+    "🌿 कपास": {
+      qna: [
+        {
+          q: "मेरी फसल में पत्तियाँ खराब हो रही हैं, इसका क्या कारण है?",
+          a: "कारण:पत्तियाँ खराब होने के कई कारण हो सकते हैं जैसे पोषण की कमी, कीट, रोग, जलभराव या जल stress। मिट्टी परीक्षण कराएं और आवश्यक पोषक तत्व दें। ज़्यादा बारिश हो सकती है। सलाह: Mono + Saffer + Cotton Special का छिड़काव करें।"
+        },
+        {
+          q: "पत्तियों पर थ्रिप्स लग रहे हैं, क्या कीटनाशक छिड़कना चाहिए?",
+          a: "थ्रिप्स के लिए इमिडाक्लोप्रिड या स्पाइनोसेड जैसे कीटनाशक प्रभावी होते हैं। निर्देशानुसार प्रयोग करें। कीटनाशक सुझाव: Confider + LancerGold + Urea(Nano) छिड़काव करें।"
+        },
+        {
+          q: "फसल के मूल मजबूत क्यों नहीं हैं?",
+          a: "मूल कमजोर होने का कारण पोषण की कमी, जल निकासी समस्या या कीट संक्रमण हो सकता है। उचित जैविक खाद और जल प्रबंधन करें। उर्वरक सुझाव: 10:26:26 + Zinc का प्रयोग करें।"
+        },
+        {
+          q: "फसल के पत्ते क्यों कट रहे हैं?",
+          a: "यह तितलियों या लेपिडोप्टेरा कीटों के कारण हो सकता है। कीटनाशक का छिड़काव करें। फसल में अधिक पानी या यूरिया की मात्रा अधिक होने के कारण पत्ते कटने लगते हैं। कुछ समय बाद यदि इसमें सल्फर डाला जाए, तो पत्ते वापस आना शुरू हो जाते हैं।"
+        },
+        {
+          q: "फसल पर फफूंदी (फंगस) का हमला क्यों होता है?",
+          a: "अधिक नमी, खराब जल निकासी और असंतुलित पोषण फफूंदी रोग के कारण होते हैं। फफूंदीरोधी दवाओं का छिड़काव करें। कीटनाशक सुझाव: Saffer + LancerGold का छिड़काव करें।"
+        },
+        {
+          q: "फसल की लंबाई क्यों नहीं बढ़ रही है?",
+          a: "यह पोषण, पानी, प्रकाश या तापमान की कमी से हो सकता है। मिट्टी परीक्षण कर उचित उर्वरक और सिंचाई करें। उर्वरक सुझाव: 10:26:26 + SSP + यूरिया (Urea) दें।"
+        }
+      ]
+    }
+  };
+
+  const otherData = {
+    fertilizer: Object.entries(fertilizerData).map(([crop, advice]) => ({
+      q: `${crop} के लिए उर्वरक सुझाव`,
+      a: advice
+    })),
+    pest: Object.entries(pestData).map(([pest, insecticide]) => ({
+      q: `${pest} के लिए कीटनाशक सुझाव`,
+      a: insecticide
+    }))
+  };
+
+  function addBotMessage(text) {
+    const msg = `<div class="chat bot">🤖 ${text}</div>`;
+    chatlog.innerHTML += msg;
+    scrollBottom();
+  }
+
+  function addUserMessage(text) {
+    const msg = `<div class="chat user" style="text-align:right; color:#000; font-weight:bold; margin:15px 0;">👨‍🌾 ${text}</div>`;
+    chatlog.innerHTML += msg;
+    scrollBottom();
+  }
+
+  function scrollBottom() {
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  }
+
+  function showOptionsSequentially(options, handler, delay = 1000) {
+    const row = document.createElement("div");
+    row.className = "options-row";
+    chatlog.appendChild(row);
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i >= options.length) {
+        clearInterval(interval);
+        return;
+      }
+      const opt = options[i];
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.innerText = opt.text;
+      btn.onclick = () => handler(opt.key || opt.text);
+      row.appendChild(btn);
+      i++;
+      scrollBottom();
+    }, delay);
+  }
+
+  function startChat(clearChat = true) {
+    if (clearChat) {
+      chatlog.innerHTML = "";
+      addBotMessage("नमस्ते! आपकी कृषि से जुड़ी किसी भी समस्या के लिए मैं आपकी मदद करूँगा। कृपया एक विकल्प चुनें:");
+    } else {
+      addBotMessage("कृपया एक नया विकल्प चुनें:");
+    }
+    hideUserInput();
+    showOptionsSequentially(mainOptions, handleMainOption, 800);
+  }
+
+  function handleMainOption(key) {
+    if (key === "crop") {
+      addBotMessage("कृपया अपनी फसल चुनें:");
+      const cropOptions = cropsList.map(crop => ({ text: crop, key: crop }));
+      showOptionsSequentially(cropOptions, handleCropSelect, 800);
+      hideUserInput();
+    } else if (key === "fertilizer" || key === "pest") {
+      const questions = otherData[key];
+      const qOptions = questions.map((item, index) => ({
+        text: item.q,
+        key: index
+      }));
+      addBotMessage("कृपया विकल्प चुनें:");
+      showOptionsSequentially(qOptions, idx => handleGenericQA(key, idx), 800);
+      hideUserInput();
+    } else if (key === "custom") {
+      addBotMessage("आपका सवाल लिखें और भेजें।");
+      showUserInput();
+    }
+  }
+
+  function handleCropSelect(cropName) {
+    addBotMessage(`👉 आपने चुना: ${cropName}`);
+    const qna = cropData[cropName].qna;
+    const qOptions = qna.map((item, i) => ({ text: item.q, key: i }));
+    addBotMessage("फसल से संबंधित समस्या चुनें:");
+    showOptionsSequentially(qOptions, (idx) => handleCropQA(cropName, idx), 800);
+    hideUserInput();
+  }
+
+  function handleCropQA(cropName, index) {
+    const item = cropData[cropName].qna[index];
+    chatlog.innerHTML += `<div class="chat bot">❓ ${item.q}</div>`;
+    addBotMessage(item.a);
+    setTimeout(askForMore, 1000);
+    hideUserInput();
+  }
+
+  function handleGenericQA(topic, index) {
+    const item = otherData[topic][index];
+    chatlog.innerHTML += `<div class="chat bot">❓ ${item.q}</div>`;
+    addBotMessage(item.a);
+    setTimeout(askForMore, 1000);
+    hideUserInput();
+  }
+
+  function askForMore() {
+    addBotMessage("क्या आपको और सहायता चाहिए?");
+    showOptionsSequentially([
+      { text: "🔁 हाँ", key: "yes" },
+      { text: "❌ नहीं, धन्यवाद", key: "no" }
+    ], handleMoreHelp, 800);
+    hideUserInput();
+  }
+
+  function handleMoreHelp(choice) {
+    if (choice === "yes") {
+      startChat(false);
+    } else {
+      addBotMessage("धन्यवाद! शुभ खेती करें! 🌾");
+    }
+
+    setTimeout(() => {
+      showOptionsSequentially([
+        { text: "🔁 फिर से बात करें", key: "restart" }
+      ], (key) => {
+        if (key === "restart") {
+          startChat();
+        }
+      }, 500);
+    }, 1000);
+  }
+
+  function showUserInput() {
+    userInputContainer.style.display = "flex";
+    userInput.focus();
+  }
+
+  function hideUserInput() {
+    userInputContainer.style.display = "none";
+    userInput.value = "";
+  }
+
+  sendBtn.addEventListener("click", () => {
+    const question = userInput.value.trim();
+    if (!question) return;
+    addUserMessage(question);
+    hideUserInput();
+    processCustomQuestion(question);
+  });
+
+  userInput.addEventListener("keypress", (e) => {
+    if (e.key === 'Enter') {
+      sendBtn.click();
+    }
+  });
+
+  function processCustomQuestion(text) {
+    const lowerText = text.toLowerCase();
+
+    for (const crop of cropsList) {
+      if (lowerText.includes(crop.replace(/[^\w\s]/gi, '').toLowerCase())) {
+        addBotMessage(`आपने फसल ${crop} के बारे में पूछा है। कृपया निम्न विकल्पों में से समस्या चुनें:`);
+        handleCropSelect(crop);
+        return;
+      }
+    }
+
+    for (const crop in fertilizerData) {
+      if (lowerText.includes(crop.replace(/[^\w\s]/gi, '').toLowerCase())) {
+        addBotMessage(`यहाँ ${crop} के लिए उर्वरक सुझाव है:`);
+        addBotMessage(fertilizerData[crop]);
+        setTimeout(askForMore, 1000);
+        return;
+      }
+    }
+
+    for (const pest in pestData) {
+      if (lowerText.includes(pest.toLowerCase())) {
+        addBotMessage(`यहाँ ${pest} के लिए कीटनाशक सुझाव है:`);
+        addBotMessage(pestData[pest]);
+        setTimeout(askForMore, 1000);
+        return;
+      }
+    }
+
+    for (const crop of cropsList) {
+      if (lowerText.includes("पत्तियाँ खराब") || lowerText.includes("पत्ते खराब")) {
+        addBotMessage("पत्तियाँ खराब होने के कई कारण हो सकते हैं जैसे पोषण की कमी, कीट, रोग आदि।");
+        setTimeout(askForMore, 1000);
+        return;
+      }
+    }
+
+    addBotMessage("माफ़ करें, मैं आपका सवाल समझ नहीं पाया। कृपया ऊपर दिए गए विकल्पों में से चुनें या स्पष्ट सवाल पूछें।");
+    setTimeout(askForMore, 1000);
+  }
+
+  startChat();
+
+</script>
+
+</body>
+</html>

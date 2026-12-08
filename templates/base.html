@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Agri Store</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+    <!-- ✅ Header + Navbar -->
+    {% include 'header.html' %}
+    {% include 'nav.html' %}
+
+    <!-- ✅ Page Content -->
+    {% block content %}{% endblock %}
+
+    <!-- ✅ Footer -->
+    {% include 'footer.html' %}
+
+</body>
+</html>

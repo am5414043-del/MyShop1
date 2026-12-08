@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agri Industries - Soil Testing</title>
+
+  <!-- SweetAlert CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    :root {
+      --accent: #0f9d58;
+      --accent2: #34a853;
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --muted: #667080;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #e6f4ea 0%, #ffffff 100%);
+      color: #0b1620;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 32px auto;
+      padding: 24px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: fadeInDown 1s ease-in-out;
+    }
+
+    .logo {
+      width: 80px;
+      height: 80px;
+      margin: auto;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 22px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      transition: transform 0.4s ease;
+    }
+
+    .logo:hover {
+      transform: scale(1.1);
+    }
+
+    h1 {
+      margin: 18px 0 8px;
+      font-size: 26px;
+      color: #11432d;
+    }
+
+    p.lead {
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 22px;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+      margin-bottom: 28px;
+      animation: fadeUp 0.8s ease both;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.1);
+    }
+
+    h2,
+    h3 {
+      color: #1a5d3c;
+      margin-top: 0;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: rgba(52, 168, 83, 0.06);
+      border-radius: 12px;
+      padding: 12px;
+      animation: slideIn 0.7s ease;
+    }
+
+    .step .num {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--accent2);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: #1c2e24;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #cfe4d6;
+      font-size: 14px;
+      transition: border 0.3s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent2);
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .btn {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.3s, transform 0.3s;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+    }
+
+    .address p {
+      margin: 0;
+      color: #223933;
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      animation: fadeIn 1.2s ease;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-30px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0)
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">RJ</div>
+      <h2>🌱 Agri Industries Soil Testing Service</h2>
+      <p class="lead">Please fill the form to request soil testing. Follow the instructions below and send your soil
+        sample to our address.</p>
+    </header>
+
+    <div class="card">
+      <h2>How to collect soil samples correctly</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <p><strong>Choose sampling spots:</strong> Take soil samples from 5–6 different areas in your field — a small
+            amount from each point for an accurate overall result.</p>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <p><strong>Depth:</strong> Collect soil from a depth of 15–20 cm (the root zone of crops).</p>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <p><strong>Mixing:</strong> Mix all samples in a clean bucket and take about 300–500 grams from that mixture —
+            this is the final sample to send.</p>
+        </div>
+        <div class="step">
+          <div class="num">4</div>
+          <p><strong>Clean it:</strong> Sieve the soil through a 2mm mesh to remove stones, roots, or debris. Send only
+            air-dried soil.</p>
+        </div>
+        <div class="step">
+          <div class="num">5</div>
+          <p><strong>Packing:</strong> Put the soil in a clean plastic/paper bag, seal it, and label with name, phone,
+            and date.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Submit your details</h2>
+      <form id="soilForm" onsubmit="submitForm(event)">
+        <label for="name">Full Name</label>
+        <input id="name" name="name" type="text" required>
+
+        <label for="phone">Phone / Mobile</label>
+        <input id="phone" name="phone" type="tel" required>
+
+        <label for="email">Email (optional)</label>
+        <input id="email" name="email" type="email">
+
+        <label for="village">Village / City</label>
+        <input id="village" name="village" type="text" required>
+
+        <label for="address">Farm Address / Land Details</label>
+        <input id="address" name="address" type="text" required>
+
+        <label for="crop">Current Crop / Fallow</label>
+        <input id="crop" name="crop" type="text" required>
+
+        <label for="depth">Sample depth (cm)</label>
+        <input id="depth" name="depth" type="text" placeholder="default 15-20">
+
+        <label for="sampleType">Sample type</label>
+        <select id="sampleType" name="sampleType">
+          <option value="composite">Composite (recommended)</option>
+          <option value="single">Single point sample</option>
+        </select>
+
+        <label for="notes">Additional Notes / Information</label>
+        <textarea id="notes" name="notes" placeholder="Any extra details you want to mention"></textarea>
+
+        <button class="btn" type="submit">Send Request</button>
+        <p class="small">We will contact you via phone/email to confirm and share dispatch details.</p>
+      </form>
+    </div>
+
+    <div class="card address">
+      <h3>Send your soil for testing</h3>
+      <p><strong>📍 Lab Address:</strong> 123 Agri Lane, Green Valley, India</p>
+      <p><strong>📞 Contact:</strong> 1111122222</p>
+      <p><strong>📧 Email:</strong> support@agriindustries.com</p>
+    </div>
+
+    <div class="card">
+      <h3>Quick Checklist</h3>
+      <ol>
+        <li>Collect samples from 5–6 spots</li>
+        <li>Depth 15–20 cm</li>
+        <li>Mix and prepare 300–500g final sample</li>
+        <li>Label and date clearly</li>
+      </ol>
+    </div>
+
+    <footer>© Agri Industries • Soil Testing Services</footer>
+  </div>
+
+  <script>
+    function submitForm(e) {
+      e.preventDefault();
+      const form = document.getElementById('soilForm');
+      const data = new FormData(form);
+      const obj = {};
+      data.forEach((v, k) => obj[k] = v);
+      console.log('Soil test request:', obj);
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Request Submitted!',
+        text: 'Your soil testing request has been submitted successfully! We’ll contact you soon.',
+        showCancelButton: true,
+        confirmButtonText: 'Go to Home',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#34a853',
+        cancelButtonColor: '#d33',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          window.location.href = "{% url 'home1' %}";
+        }
+      });
+
+      form.reset();
+    }
+  </script>
+</body>
+
+</html>

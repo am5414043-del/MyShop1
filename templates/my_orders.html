@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Orders - Agri Store</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body {
+      background-color: #f5fff5;
+      font-family: Arial, sans-serif;
+    }
+
+    .go-home-btn {
+      background: linear-gradient(90deg, #00c853, #43a047);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 3px 8px rgba(0, 150, 0, 0.2);
+    }
+
+    .go-home-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0, 150, 0, 0.3);
+      background: linear-gradient(90deg, #43a047, #00c853);
+    }
+
+    .go-home-btn span {
+      font-size: 18px;
+      transition: transform 0.3s ease;
+    }
+
+    .go-home-btn:hover span {
+      transform: translateX(-3px);
+    }
+
+    .order-card {
+      border-left: 5px solid #4CAF50;
+      background: #fff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 6px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .status-border-delivered {
+      border-left: 5px solid #4CAF50;
+    }
+
+    .status-border-shipped {
+      border-left: 5px solid #8bc34a;
+    }
+
+    .status-border-pending {
+      border-left: 5px solid #f57c00;
+    }
+
+    .status-border-cancelled {
+      border-left: 5px solid #d32f2f;
+    }
+
+    .order-header {
+      font-weight: bold;
+      color: #2e7d32;
+      font-size: 1.1rem;
+    }
+
+    .order-status {
+      font-weight: 600;
+    }
+
+    .status-delivered {
+      color: #388e3c;
+    }
+
+    .status-pending {
+      color: #f57c00;
+    }
+
+    .status-cancelled {
+      color: #d32f2f;
+    }
+
+    .order-item {
+      margin-bottom: 15px;
+    }
+
+    .progress-bar-container {
+      background: #ddd;
+      border-radius: 20px;
+      height: 20px;
+      overflow: hidden;
+      margin-bottom: 15px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background-color: #2e7d32;
+      transition: width 0.5s ease-in-out;
+    }
+
+    .progress-delivered {
+      width: 100%;
+      background-color: #4CAF50;
+    }
+
+    .progress-shipped {
+      width: 70%;
+      background-color: #8bc34a;
+    }
+
+    .progress-pending {
+      width: 30%;
+      background-color: #fbc02d;
+    }
+
+    .tracking-steps {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+
+    .tracking-step {
+      text-align: center;
+      flex: 1;
+      position: relative;
+      color: #999;
+    }
+
+    .tracking-step.completed {
+      color: #2e7d32;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="text-success">🌾 My Orders</h2>
+      <button class="go-home-btn" onclick="window.location.href='/home/'">
+        <span>←</span> Go to Home
+      </button>
+    </div>
+
+    <div id="orders-container">
+      {% if orders %}
+      {% for order in orders %}
+      <div class="order-card status-border-{{ order.status|lower }}">
+        <div class="d-flex justify-content-between align-items-center order-header mb-2">
+          <div>Order #{{ order.invoice_number }}</div>
+          <div class="order-status status-{{ order.status|lower }}">{{ order.status }}</div>
+        </div>
+        <div class="mb-2"><small>Ordered on: {{ order.order_date|date:"F d, Y" }}</small></div>
+
+        <div class="order-items">
+          <div class="order-item">
+            <div class="item-details">
+              <div><strong>{{ order.product_name }}</strong></div>
+              <div class="text-muted small">Category: {{ order.product_type|title }}</div>
+              <div>Quantity: {{ order.quantity }}</div>
+              <div class="small">Payment Method: {{ order.payment_method }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <strong>Total Amount:</strong> ₹{{ order.total_amount }}
+        </div>
+
+        <div class="tracking-section mt-3">
+          <div class="progress-bar-container">
+            <div class="progress-bar progress-{{ order.status|lower }}"></div>
+          </div>
+          <div class="tracking-steps">
+            <div class="tracking-step completed">Ordered</div>
+            <div
+              class="tracking-step {% if order.status == 'Shipped' or order.status == 'Delivered' %}completed{% endif %}">
+              Shipped</div>
+            <div class="tracking-step {% if order.status == 'Delivered' %}completed{% endif %}">Delivered</div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div class="text-center py-5">
+        <h4 class="text-muted">No orders found.</h4>
+        <p>Looks like you haven't ordered anything yet.</p>
+        <a href="{% url 'home' %}" class="btn btn-success mt-3">Start Shopping</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Payment Page</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .discount-bar {
+      background: #2e7d32;
+      color: #fff;
+      text-align: center;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    .section {
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .section h3 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      color: #333;
+    }
+
+    .status-border-delivered {
+      border-left: 5px solid #4CAF50;
+    }
+
+    .status-border-shipped {
+      border-left: 5px solid #8bc34a;
+    }
+
+    .status-border-pending {
+      border-left: 5px solid #f57c00;
+    }
+
+    .status-border-cancelled {
+      border-left: 5px solid #d32f2f;
+    }
+
+    .order-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .coupon {
+      background: #f1f8e9;
+      padding: 8px;
+      border-radius: 4px;
+      margin-top: 10px;
+      font-size: 14px;
+      color: #2e7d32;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .delivery-details p {
+      margin: 3px 0;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .pay-option {
+      border: 1px solid #ddd;
+      padding: 12px;
+      border-radius: 6px;
+      margin: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .pay-option:hover {
+      background: #f9f9f9;
+    }
+
+    .qr-section {
+      text-align: center;
+      margin-top: 20px;
+      display: none;
+    }
+
+    .qr-section img {
+      width: 200px;
+      height: 200px;
+    }
+
+    .progress-pending {
+      width: 30%;
+      background-color: #fbc02d;
+    }
+
+    .progress-cancelled {
+      width: 100%;
+      background-color: #d32f2f;
+    }
+
+    .status-shipped {
+      color: #7cb342;
+    }
+
+    .show-qr-btn {
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .show-qr-btn button {
+      background-color: #1565c0;
+      color: white;
+      padding: 12px 20px;
+      font-size: 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .show-qr-btn button:hover {
+      background-color: #0d47a1;
+    }
+
+    .message-alert {
+      padding: 10px;
+      margin-bottom: 20px;
+      border-radius: 4px;
+    }
+
+    .message-success {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .message-error,
+    .message-danger {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 13px;
+      color: #777;
+      margin-top: 20px;
+    }
+
+    /* UPI Icons container */
+    .upi-icons {
+      margin: 10px 0 20px 0;
+      display: none;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .upi-icons img {
+      width: 60px;
+      height: 60px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .pay-option.selected {
+      border: 2px solid #2e7d32;
+      background: #f1f8e9;
+    }
+  </style>
+</head>
+{% load static %}
+
+<body>
+  <div class="container">
+    {% if messages %}
+    {% for message in messages %}
+    <div class="message-alert message-{{ message.tags }}">
+      {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="discount-bar">
+      Extra Discount for Online Payment
+    </div>
+
+
+    <!-- Order Summary -->
+    <div class="section">
+      <div class="order-summary">
+        <span>Order summary </span>
+        <span>₹{{total}}</span>
+      </div>
+      <div class="coupon">
+        <span>PAY ONLINE GET DISCOUNT</span>
+        <button style="background:#2e7d32;color:#fff;border:none;padding:5px 10px;border-radius:4px;">Apply</button>
+      </div>
+    </div>
+
+    <!-- Delivery Details -->
+    <div class="section delivery-details">
+      <h3>Delivery details</h3>
+      <p><strong>Kuldeep Mahajan</strong> <span
+          style="background:#eee;padding:2px 6px;border-radius:4px;font-size:12px;">Office</span></p>
+      <p>529 At, post Chopda, Jalgaon, Maharashtra, 425107</p>
+      <p>📞 8329300932 | ✉ afsrtstr.com</p>
+      <p><b>Standard delivery:</b> Wednesday, Sep 24</p>
+      <p style="color:#2e7d32;">Free shipping for you</p>
+    </div>
+
+    <!-- Payment Options -->
+    <div class="section">
+      <h3>Pay via</h3>
+
+      <form action="{% url 'confirm_order' %}" method="post" id="checkoutForm">
+        {% csrf_token %}
+        <input type="hidden" name="category" value="{{ category }}">
+        <input type="hidden" name="product_id" value="{{ product_id }}">
+        <input type="hidden" name="qty" value="{{ qty }}">
+        <input type="hidden" name="payment_method" id="paymentMethodInput" value="Cash on Delivery">
+
+        <!-- UPI icons container here -->
+        <div class="upi-icons" id="upi-icons">
+          <img src="{% static 'images/gpay.jpg' %}" alt="Google Pay" onclick="selectPayment('Google Pay')" />
+          <img src="{% static 'images/ppe.jpg' %}" alt="PhonePe" onclick="selectPayment('PhonePe')" />
+          <img src="{% static 'images/upi.jpg' %}" alt="BHIM UPI" onclick="selectPayment('BHIM UPI')" />
+        </div>
+
+        <div class="pay-option" id="upiOption" onclick="selectPayment('UPI')">
+          <span>UPI Payment</span>
+          <span>₹{{total}}</span>
+        </div>
+        <div class="pay-option" onclick="selectPayment('Card', this)">
+          <span>Credit/Debit Card</span>
+          <span>₹{{total}}</span>
+        </div>
+        <div class="pay-option" onclick="selectPayment('Net Banking', this)">
+          <span>Net Banking</span>
+          <span>₹{{total}}</span>
+        </div>
+        <div class="pay-option" onclick="selectPayment('Wallets', this)">
+          <span>Wallets</span>
+          <span>₹{{total}}</span>
+        </div>
+        <div class="pay-option selected" id="codOption" onclick="selectPayment('Cash on Delivery', this)">
+          <span>Cash on Delivery</span>
+          <span>₹{{total}}</span>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px;">
+          <button type="submit"
+            style="background: #2e7d32; color: white; border: none; padding: 15px 30px; border-radius: 30px; font-weight: bold; width: 100%; font-size: 18px; cursor: pointer;">
+            Confirm & Place Order
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- QR Section -->
+    <div class="qr-section" id="qr-section" aria-live="polite">
+      <p>Scan the QR code & pay via any UPI app</p>
+      <img src="{% static 'images/qr.jpg' %}" alt="QR Code for Payment" />
+    </div>
+
+    <div class="show-qr-btn">
+      <button id="toggleQRBtn">Show QR</button>
+    </div>
+
+    <div class="footer">
+      📞 +91 1122334455 <br>
+      T&C | Privacy Policy
+    </div>
+  </div>
+
+  <script>
+    function selectPayment(method, element) {
+      document.getElementById('paymentMethodInput').value = method;
+
+      // Remove selected class from all main options
+      document.querySelectorAll('.pay-option').forEach(opt => opt.classList.remove('selected'));
+
+      // Highlight the selected option
+      if (['Google Pay', 'PhonePe', 'BHIM UPI', 'UPI'].includes(method)) {
+        document.getElementById('upiOption').classList.add('selected');
+      } else if (method === 'Cash on Delivery') {
+        document.getElementById('codOption').classList.add('selected');
+      } else if (element) {
+        // Highlight the specific div clicked (Card, Net Banking, Wallets)
+        element.classList.add('selected');
+      }
+    }
+
+    const qrSection = document.getElementById('qr-section');
+    const toggleBtn = document.getElementById('toggleQRBtn');
+    const upiIcons = document.getElementById('upi-icons');
+    const upiOption = document.getElementById('upiOption');
+
+    // Hide both on start
+    upiIcons.style.display = 'none';
+    qrSection.style.display = 'none';
+
+    // Toggle UPI icons when UPI Payment clicked
+    upiOption.addEventListener('click', () => {
+      if (upiIcons.style.display === 'flex') {
+        upiIcons.style.display = 'none';
+      } else {
+        upiIcons.style.display = 'flex';
+        qrSection.style.display = 'none'; // hide QR if showing
+        toggleBtn.textContent = 'Show QR';
+      }
+    });
+
+    // Toggle QR code when Show QR button clicked
+    toggleBtn.addEventListener('click', () => {
+      if (qrSection.style.display === 'block') {
+        qrSection.style.display = 'none';
+        toggleBtn.textContent = 'Show QR';
+      } else {
+        qrSection.style.display = 'block';
+        upiIcons.style.display = 'none'; // hide UPI icons if showing
+        toggleBtn.textContent = 'Hide QR';
+      }
+    });
+  </script>
+</body>
+
+</html>

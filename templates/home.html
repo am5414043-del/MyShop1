@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- 🔄 Rotating Advertisement Banner -->
+<div class="ad-banner">
+    <img src="{% static 'images/adv6.jpg' %}" class="active" alt="Ad 1">
+    <img src="{% static 'images/adv1.jpg' %}" alt="Ad 2">
+    <img src="{% static 'images/adv3.jpg' %}" alt="Ad 3">
+    <img src="{% static 'images/adv4.jpg' %}" alt="Ad 4">
+    <img src="{% static 'images/adv5.jpg' %}" alt="Ad 5">
+</div>
+
+<!-- 🌾 Products Section -->
+<h2 style="
+    text-align: center; 
+    font-size: 2.0rem; 
+    font-weight: bold; 
+    margin: 40px 0;
+">
+    💰Best offers Products💰
+</h2>
+<div class="product-grid">
+    {% if products %}
+    {% for product in products %}
+    <div class="product-card">
+        <div class="discount-tag">{{ product.discount }}% Off</div>
+        <div class="product-img">
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        </div>
+        <div class="product-name">{{ product.name }}</div>
+        <div class="price">
+            Rs. {{ product.discounted_price }}
+            <span class="original-price">Rs. {{ product.original_price }}</span>
+        </div>
+        <a href="{% url 'product_detail' product.category product.id %}" class="buy-btn">Buy Now</a>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p style="text-align:center; color:red;">No products available.</p>
+    {% endif %}
+</div>
+
+
+<!-- ✅ Footer Section -->
+<div class="footer">
+    <div class="footer-title">
+        <h2>Agri Industries Pvt Ltd</h2>
+    </div>
+
+    <!-- ✨ Subscribe Section -->
+    <div class="subscribe-box">
+        <h3>Stay Updated with Us</h3>
+        <p>Get the latest offers & updates directly in your inbox.</p>
+        <div class="subscribe-input">
+            <input type="email" id="subscribeEmail" placeholder="Enter your email" required>
+            <button id="subscribeBtn">Subscribe Now</button>
+        </div>
+    </div>
+
+    <div class="footer-links">
+        <!-- Policies Left -->
+        <div class="footer-left">
+            <h4>Policies</h4>
+            <ul>
+                <li>Privacy Policy</li>
+                <li>Shipping & Delivery</li>
+                <li>Cancellation Policy</li>
+                <li>Returns & Refunds</li>
+                <li>Terms of Use</li>
+            </ul>
+        </div>
+
+        <!-- Partners Center (2 Columns) -->
+        <div class="footer-center">
+            <h4>Our Trusted Partners</h4>
+            <div class="partner-columns">
+                <ul>
+                    <li>Mahadhan Pvt Ltd</li>
+                    <li>IFFCO Pvt Ltd</li>
+                    <li>Krushi Udhog Pvt Ltd</li>
+                    <li>Gromor Pvt Ltd</li>
+                    <li>Sardar Pvt Ltd</li>
+                    <li>Nagarjun Pvt Ltd</li>
+                    <li>Syngenta Pvt Ltd</li>
+                    <li>Nirmal Pvt Ltd</li>
+                    <li>Panchaganga Pvt Ltd</li>
+                    <li>Ajeet Pvt Ltd</li>
+                </ul>
+                <ul>
+                    <li>Indofill Pvt Ltd</li>
+                    <li>Godrej Pvt Ltd</li>
+                    <li>Insecticide Pvt Ltd</li>
+                    <li>Rasi Pvt Ltd</li>
+                    <li>Prabhat Pvt Ltd</li>
+                    <li>Advanta Pvt Ltd</li>
+                    <li>Hytech Pvt Ltd</li>
+                    <li>USA Pvt Ltd</li>
+                    <li>Tata Pvt Ltd</li>
+                    <li>Bombay Super Pvt Ltd</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Company Right -->
+        <div class="footer-right">
+            <h4>Company</h4>
+            <ul>
+                <li>About Us</li>
+                <li>Why YourCompany</li>
+                <li>Careers</li>
+                <li>Contact Us</li>
+                <li>Testimonials</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- 🌈 Gradient Popup -->
+<div id="emailPopup">
+    <div class="popup-content">
+        <h2>🎉 Congratulations!</h2>
+        <p>Now you are the Prime Member of Agri Industries.</p>
+        <button id="closePopup">Close</button>
+    </div>
+</div>
+
+
+<!-- 🔽 JS -->
+<script>
+    /* 🔄 Banner Rotation JS */
+    let bannerIndex = 0;
+    const banners = document.querySelectorAll(".ad-banner img");
+
+    function showNextBanner() {
+        banners[bannerIndex].classList.remove("active"); // hide current
+        bannerIndex = (bannerIndex + 1) % banners.length; // next index
+        banners[bannerIndex].classList.add("active"); // show next
+    }
+
+    // Change banner every 4 sec
+    setInterval(showNextBanner, 4000);
+    document.getElementById('subscribeBtn').addEventListener('click', function () {
+        var email = document.getElementById('subscribeEmail').value.trim();
+        if (email) {
+            // Show Popup
+            var popup = document.getElementById('emailPopup');
+            popup.classList.add('show');
+
+            // Auto close after 5 seconds
+            setTimeout(function () {
+                popup.classList.remove('show');
+            }, 5000);
+
+            // Clear input
+            document.getElementById('subscribeEmail').value = '';
+        } else {
+            alert('Please enter a valid email!');
+        }
+    });
+
+    // Close button
+    document.getElementById('closePopup').addEventListener('click', function () {
+        document.getElementById('emailPopup').classList.remove('show');
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,180 @@
+<!-- Navigation Start -->
+<nav>
+    <style>
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            background-color: #e6f4ea;
+            /* Light green background */
+            padding: 12px 0;
+            box-shadow: 0 4px 12px rgba(0, 100, 0, 0.1);
+            position: relative;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        nav a,
+        .dropbtn {
+            display: inline-block;
+            color: #004d40;
+            text-decoration: none;
+            padding: 12px 20px;
+            margin: 6px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease-in-out;
+            font-size: 1.05rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            line-height: 1.5;
+            vertical-align: middle;
+            position: relative;
+        }
+
+        nav a:hover,
+        .dropbtn:hover {
+            background: linear-gradient(to right, #c8e6c9, #a5d6a7);
+            color: #1b5e20;
+            box-shadow: 0 2px 6px rgba(0, 100, 0, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #ffffff;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            min-width: 200px;
+            border-radius: 8px;
+            padding: 10px 0;
+        }
+
+        .dropdown-content a {
+            display: block;
+            padding: 12px 20px;
+            color: #004d40;
+            font-weight: 600;
+            font-size: 1.05rem;
+            text-decoration: none;
+            background-color: #ffffff;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #e8f5e9;
+            color: #1b5e20;
+            font-weight: 700;
+        }
+
+        .show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            nav a,
+            .dropbtn {
+                width: 90%;
+                text-align: center;
+            }
+
+            .dropdown-content {
+                position: static;
+                width: 90%;
+                margin-top: 5px;
+            }
+
+            .dropdown-content a {
+                text-align: center;
+            }
+        }
+    </style>
+
+    <!-- ✅ Fertilizers Dropdown with Water Soluble -->
+    <div class="dropdown">
+        <button onclick="toggleDropdown('fertilizersDropdown')" class="dropbtn">Fertilizers</button>
+        <div class="dropdown-content" id="fertilizersDropdown">
+            <a href="{% url 'fertilizers_list' %}">All Fertilizers</a>
+            <a href="{% url 'water_soluable_list' %}">Water Soluble</a>
+        </div>
+    </div>
+
+    <a href="{% url 'pesticides_list' %}">Pesticides</a>
+
+
+    <a href="{% url 'herbicides_list' %}">Herbicides</a>
+    <a href="{% url 'seeds_list' %}">Seeds</a>
+    <!-- Seeds Dropdown -->
+
+    <a href="{% url 'supersaver_list' %}">Super Saver Combo</a>
+
+    <!-- Crops Dropdown -->
+    <div class="dropdown">
+        <button onclick="toggleDropdown('cropsDropdown')" class="dropbtn">Agri Pathshala</button>
+        <div class="dropdown-content" id="cropsDropdown">
+            <a href="{% url 'cotton_dose' %}">Cotton</a>
+            <a href="{% url 'maize_dose' %}">Maize</a>
+            <a href="{% url 'onion_dose' %}">Onion</a>
+            <a href="{% url 'wheat_dose' %}">Wheat</a>
+            <a href="{% url 'bajara_dose' %}">Bajara</a>
+            <a href="{% url 'jawar_dose' %}">Jawar</a>
+            <a href="{% url 'toor_dose' %}">Pigeon Pea</a>
+        </div>
+    </div>
+
+    <a href="{% url 'contact_us' %}">Contact us</a>
+
+    <!-- Profile Dropdown -->
+    <div class="dropdown">
+        <button onclick="toggleDropdown('profileDropdown')" class="dropbtn">
+            {% if user.username %}
+            👤 {{ user.username }}
+            {% else %}
+            Profile
+            {% endif %}
+        </button>
+        <div class="dropdown-content" id="profileDropdown">
+            <a href="{% url 'my_account' %}">My Account</a>
+            <a href="{% url 'my_orders' %}">My Orders</a>
+            <a href="{% url 'notification' %}">Notification Settings</a>
+            <a href="{% url 'about_us' %}">About Us</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </div>
+
+    <!-- Script to handle one dropdown at a time -->
+    <script>
+        function toggleDropdown(id) {
+            var dropdowns = document.getElementsByClassName("dropdown-content");
+            for (var i = 0; i < dropdowns.length; i++) {
+                if (dropdowns[i].id !== id) {
+                    dropdowns[i].classList.remove("show");
+                }
+            }
+            var dropdown = document.getElementById(id);
+            dropdown.classList.toggle("show");
+        }
+
+        window.onclick = function (e) {
+            if (!e.target.matches('.dropbtn')) {
+                var dropdowns = document.getElementsByClassName("dropdown-content");
+                for (var i = 0; i < dropdowns.length; i++) {
+                    dropdowns[i].classList.remove('show');
+                }
+            }
+        }
+    </script>
+</nav>
+<!-- Navigation End -->

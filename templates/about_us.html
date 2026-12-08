@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>About Us | Agri Agri Store</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;700;800&display=swap');
+
+    /* Reset */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: linear-gradient(-45deg, #d4fc79, #96e6a1, #c9f7f5, #a1ffce);
+      background-size: 400% 400%;
+      animation: gradientBG 12s ease infinite;
+      padding: 20px;
+    }
+
+    @keyframes gradientBG {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+      margin-top: 40px;
+    }
+
+    .details-section {
+      background: #ffffff;
+      border-radius: 25px;
+      padding: 30px 40px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      border: 3px solid #43a047;
+      color: #2f4f2f;
+      animation: fadeInUp 1s ease;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        transform: translateY(50px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .details-section h3 {
+      color: #1b5e20;
+      text-align: center;
+      margin-bottom: 25px;
+      font-weight: 700;
+      font-size: 1.8rem;
+      letter-spacing: 1.2px;
+    }
+
+    /* Enhanced Owner Section - With Cool Box */
+    .owner-section {
+      background: linear-gradient(135deg, #f8fff8, #e8f5e8, #d4edda);
+      border: 3px solid #28a745;
+      border-radius: 20px;
+      padding: 30px 20px;
+      margin: 30px 0;
+      box-shadow:
+        0 15px 35px rgba(40, 167, 69, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      animation: fadeInUp 1s ease 0.5s both;
+    }
+
+    .owner-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: conic-gradient(transparent, rgba(40, 167, 69, 0.1), transparent);
+      animation: rotate 4s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes rotate {
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .owner-section::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .owner-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .owner-img {
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 5px solid #28a745;
+      box-shadow:
+        0 15px 40px rgba(40, 167, 69, 0.4),
+        inset 0 2px 8px rgba(255, 255, 255, 0.6),
+        0 0 30px rgba(40, 167, 69, 0.3);
+      transition: all 0.4s ease;
+      display: block;
+      margin: 0 auto 25px;
+    }
+
+    .owner-img:hover {
+      transform: scale(1.08) rotate(2deg);
+      box-shadow:
+        0 20px 50px rgba(40, 167, 69, 0.5),
+        inset 0 2px 8px rgba(255, 255, 255, 0.6),
+        0 0 40px rgba(40, 167, 69, 0.4);
+    }
+
+    .owner-title {
+      margin: 0 0 10px 0;
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #1b5e20, #28a745, #20c997);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 1px;
+      text-shadow:
+        0 2px 8px rgba(40, 167, 69, 0.3),
+        0 0 10px rgba(40, 167, 69, 0.2);
+      font-style: italic;
+      position: relative;
+      display: block;
+    }
+
+    .owner-name {
+      margin: 0 0 15px 0;
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #1b5e20, #28a745, #20c997);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 1px;
+      text-shadow:
+        0 2px 8px rgba(40, 167, 69, 0.3),
+        0 0 10px rgba(40, 167, 69, 0.2);
+      font-style: italic;
+      position: relative;
+      display: inline-block;
+    }
+
+    .owner-name::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 4px;
+      background: linear-gradient(135deg, #28a745, #20c997);
+      border-radius: 2px;
+      box-shadow: 0 2px 4px rgba(40, 167, 69, 0.3);
+      animation: underlineGlow 2s ease-in-out infinite;
+    }
+
+    @keyframes underlineGlow {
+
+      0%,
+      100% {
+        width: 60px;
+        opacity: 0.7;
+        box-shadow: 0 2px 4px rgba(40, 167, 69, 0.3);
+      }
+
+      50% {
+        width: 100px;
+        opacity: 1;
+        box-shadow: 0 2px 8px rgba(40, 167, 69, 0.5), 0 0 10px rgba(40, 167, 69, 0.3);
+      }
+    }
+
+    /* Contact Details Box */
+    .contact-box {
+      background: linear-gradient(135deg, #f8fff8, #e8f5e8);
+      border: 2px solid #28a745;
+      border-radius: 15px;
+      padding: 25px;
+      margin: 30px 0;
+      box-shadow: 0 5px 15px rgba(40, 167, 69, 0.1);
+      animation: fadeInUp 1s ease 0.8s both;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      margin: 16px 0;
+      font-size: 1rem;
+      font-weight: 500;
+      gap: 12px;
+    }
+
+    .info-item span {
+      font-weight: 700;
+      color: #28a745;
+      font-size: 1.3rem;
+      min-width: 40px;
+      text-align: center;
+    }
+
+    .details-section .terms-title {
+      margin-top: 40px;
+      font-weight: 600;
+      font-size: 1.6rem;
+      color: #155724;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    .details-section ul {
+      padding-left: 20px;
+      margin-top: 15px;
+      color: #2f4f2f;
+      font-weight: 400;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .details-section ul li {
+      margin-bottom: 10px;
+    }
+
+    /* ---------- Line-by-line reveal styles ---------- */
+    .reveal-line {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 420ms ease, transform 420ms ease;
+      will-change: opacity, transform;
+    }
+
+    .reveal-line.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Optional small delay for a nicer stagger on nested parts (icons/text) */
+    .reveal-line .line-text {
+      display: inline-block;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      body {
+        align-items: center;
+        padding: 10px;
+      }
+
+      .container {
+        margin-top: 20px;
+      }
+
+      .details-section {
+        padding: 20px 15px;
+      }
+
+      .details-section h3 {
+        font-size: 1.4rem;
+        margin-bottom: 20px;
+      }
+
+      .info-item {
+        font-size: 0.95rem;
+        margin: 12px 0;
+      }
+
+      .info-item span {
+        font-size: 1.1rem;
+        min-width: 35px;
+      }
+
+      .details-section .terms-title {
+        margin-top: 30px;
+        font-size: 1.4rem;
+        margin-bottom: 10px;
+      }
+
+      .details-section ul {
+        font-size: 0.95rem;
+      }
+
+      .owner-section {
+        margin: 20px 0;
+        padding: 20px 15px;
+      }
+
+      .owner-img {
+        width: 180px;
+        height: 180px;
+        margin-bottom: 20px;
+      }
+
+      .owner-title {
+        font-size: 1.4rem;
+      }
+
+      .owner-name {
+        font-size: 1.3rem;
+      }
+
+      .contact-box {
+        margin: 20px 0;
+        padding: 20px 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  {% load static %}
+  <div class="container">
+    <!-- Combined Company Details & Terms Section -->
+    <div class="details-section">
+      <h3 class="reveal-line">Agri Industries, Shirpur</h3>
+
+      <!-- Contact Details -->
+      <div class="contact-box reveal-line">
+        <div class="info-item reveal-line">
+          <span>📍</span>
+          <div class="line-text">123 Agri Lane, Green Valley, India</div>
+        </div>
+
+        <div class="info-item reveal-line">
+          <span>📞</span>
+          <div class="line-text">1111122222</div>
+        </div>
+
+        <div class="info-item reveal-line">
+          <span>📧</span>
+          <div class="line-text">support@agriindustries.com</div>
+        </div>
+
+        <div class="info-item reveal-line">
+          <span>🕒</span>
+          <div class="line-text">Mon–Sun, 24/7 Services</div>
+        </div>
+      </div>
+
+      <!-- Terms and Conditions -->
+      <h3 class="terms-title reveal-line">Terms and Conditions</h3>
+      <ul>
+        <li class="reveal-line">All information submitted through this form will be kept confidential and used solely
+          for business communication purposes.</li>
+        <li class="reveal-line">We do not share your personal details with third parties without your consent.</li>
+        <li class="reveal-line">By contacting us, you agree to receive communications regarding your inquiry or future
+          updates from Agri Agri Store.</li>
+        <li class="reveal-line">Services and responses are provided based on availability and company working hours.
+        </li>
+        <li class="reveal-line">Agri Agri Store reserves the right to update these terms without prior notice.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+
+    (function () {
+      const lines = Array.from(document.querySelectorAll('.reveal-line'));
+      const baseDelay = 220;
+      const firstDelay = 150;
+
+      lines.forEach((el, idx) => {
+        const delay = firstDelay + idx * baseDelay;
+        setTimeout(() => {
+          el.classList.add('visible');
+        }, delay);
+      });
+
+
+    })();
+  </script>
+</body>
+
+</html>

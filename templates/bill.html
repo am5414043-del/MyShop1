@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Invoice - Agri Industries</title>
+  <style>
+    :root {
+      --muted: #7a7a7a;
+      --ink: #111;
+      --accent: #0b6b6b;
+      --paper: #f8fbfb;
+      --line: #dcdcdc;
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    html,
+    body {
+      height: 100%;
+      background: var(--paper);
+      margin: 0;
+      padding: 30px 20px;
+    }
+
+    .sheet {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      padding: 36px 44px;
+      border-radius: 6px;
+      box-shadow: 0 6px 30px rgba(0, 0, 0, 0.06);
+    }
+
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 18px
+    }
+
+    .left-head {
+      min-width: 60%;
+    }
+
+    h1 {
+      font-size: 36px;
+      margin: 0 0 6px;
+      color: var(--ink);
+      letter-spacing: -0.02em
+    }
+
+    .meta {
+      display: flex;
+      gap: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .meta .col {
+      line-height: 1.5
+    }
+
+    .logo {
+      width: 110px;
+      text-align: right
+    }
+
+    .logo img {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      opacity: 0.95
+    }
+
+    .addresses {
+      display: flex;
+      gap: 40px;
+      margin-top: 18px
+    }
+
+    .addr {
+      flex: 1;
+      font-size: 14px;
+      color: var(--muted)
+    }
+
+    .addr strong {
+      display: block;
+      color: var(--ink);
+      font-size: 15px;
+      margin-bottom: 6px
+    }
+
+    hr.section {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 22px 0
+    }
+
+    table.items {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px
+    }
+
+    table.items thead td {
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-weight: 600
+    }
+
+    table.items tbody td {
+      padding: 12px 8px;
+      border-bottom: 1px dashed var(--line);
+      vertical-align: middle
+    }
+
+    .desc {
+      width: 50%
+    }
+
+    .unit {
+      width: 15%;
+      text-align: right
+    }
+
+    .qty {
+      width: 12%;
+      text-align: center
+    }
+
+    .amount {
+      width: 18%;
+      text-align: right
+    }
+
+    .right-summary {
+      width: 320px;
+      margin-left: auto;
+      margin-top: 12px
+    }
+
+    .summary {
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .summary .row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 14px
+    }
+
+    .summary .total {
+      font-size: 22px;
+      color: var(--ink);
+      font-weight: 700
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 36px;
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .terms {
+      max-width: 55%
+    }
+
+    .bank {
+      min-width: 260px;
+      text-align: left
+    }
+
+    .invoice-total {
+      float: right;
+      text-align: right
+    }
+
+    .invoice-total .title {
+      font-size: 12px;
+      color: var(--muted)
+    }
+
+    .invoice-total .value {
+      font-size: 28px;
+      color: var(--ink);
+      font-weight: 700
+    }
+
+    @media print {
+      body {
+        padding: 0
+      }
+
+      .sheet {
+        box-shadow: none;
+        border: 0;
+        margin: 0
+      }
+    }
+
+    .actions {
+      max-width: 900px;
+      margin: 14px auto 0;
+      display: flex;
+      justify-content: flex-end
+    }
+
+    .btn {
+      background: var(--accent);
+      color: white;
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 0;
+      cursor: pointer;
+      font-weight: 600
+    }
+
+    .btn:active {
+      transform: translateY(1px)
+    }
+
+    .btn[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed
+    }
+  </style>
+</head>
+
+<body>
+  <div class="actions">
+    <button id="downloadPdf" class="btn">Download PDF</button>
+    <a href="{% url 'my_orders' %}" class="btn" style="text-decoration:none; margin-left:10px; background:#43a047;">Go
+      to My Orders</a>
+  </div>
+
+  <div class="sheet" id="invoice">
+    <!-- Invoice content -->
+    <header>
+      <div class="left-head">
+        <h1>Invoice</h1>
+        <div class="meta">
+          <div class="col">
+            <div style="font-size:12px;color:var(--muted)">INVOICE NUMBER</div>
+            <div style="color:var(--ink);font-weight:700">{{ invoice_number }}</div>
+          </div>
+          <div class="col">
+            <div style="font-size:12px;color:var(--muted)">DATE OF ISSUE</div>
+            <div style="color:var(--ink);font-weight:700">{{ current_date }}</div>
+          </div>
+        </div>
+        <div class="addresses">
+          <div class="addr">
+            <strong>BILLED TO</strong>
+            <div>{{ farmer.full_name }}</div>
+            <div>{{ farmer.address }}</div>
+            <div>{{ farmer.city }}, {{ farmer.state }}</div>
+            <div>{{ farmer.pincode }}</div>
+            <div>{{ farmer.mobile }}</div>
+          </div>
+          <div class="addr">
+            <strong>AGRI INDUSTRIES</strong>
+            <div>Agri Solutions Pvt Ltd</div>
+            <div>123 Agri Lane</div>
+            <div>Green Valley, India</div>
+            <div>543210</div>
+            <div>Phone: 1111122222</div>
+          </div>
+          <div class="addr" style="text-align:right;min-width:180px">
+            <div style="font-size:13px;color:var(--muted)">1111122222</div>
+            <div style="font-weight:700;color:var(--ink);margin-top:6px">support@agriindustries.com</div>
+            <div>AgriIndustries.com</div>
+          </div>
+        </div>
+      </div>
+      <div class="logo">
+        <img
+          src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 24 24' fill='none' stroke='%230b6b6b' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2v6'></path><path d='M5 11c.1-4 7-9 7-9s6.9 5 7 9c.1 3-3.1 6-7 6s-7.1-3-7-6z'></path><circle cx='12' cy='11' r='2'></circle></svg>"
+          alt="logo" />
+      </div>
+    </header>
+
+    <hr class="section" />
+
+    <table class="items" aria-label="Invoice Items">
+      <thead>
+        <tr>
+          <td class="desc">Description</td>
+          <td class="unit">Unit cost</td>
+          <td class="qty">QTY/HR Rate</td>
+          <td class="amount">Amount</td>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="desc">{{ product.name }}</td>
+          <td class="unit">₹{{ product.discounted_price }}</td>
+          <td class="qty">{{ quantity }}</td>
+          <td class="amount">₹{{ total_amount }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="display:flex;gap:28px">
+      <div style="flex:1"></div>
+      <div class="right-summary">
+        <div class="summary">
+          <div class="row">
+            <div>Subtotal</div>
+            <div>₹{{ total_amount }}</div>
+          </div>
+          <div class="row">
+            <div>Discount</div>
+            <div>{{ product.discount }}%</div>
+          </div>
+          <div class="row">
+            <div>Tax rate</div>
+            <div>0%</div>
+          </div>
+          <div class="row" style="border-top:1px solid var(--line);padding-top:8px">
+            <div style="font-weight:600">Tax</div>
+            <div>₹0.00</div>
+          </div>
+          <div class="row total" style="margin-top:6px">
+            <div style="font-weight:600">Invoice Total</div>
+            <div style="font-size:20px;font-weight:700">₹{{ total_amount }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="section" />
+
+    <footer>
+      <div class="terms">
+        <div style="font-weight:700;color:var(--ink);margin-bottom:6px">TERMS</div>
+        <div>Please pay invoice by {{ due_date }}</div>
+      </div>
+      <div class="bank">
+        <div style="font-weight:700;color:var(--ink);margin-bottom:6px">BANK ACCOUNT DETAILS</div>
+        <div>Account Holder:Yash Patil</div>
+        <div>Account number: 000000555551</div>
+        <div>ABA rtn: 026073150</div>
+        <div>Wire rtn: 026073008</div>
+      </div>
+      <div class="invoice-total">
+        <div class="title">INVOICE TOTAL</div>
+        <div class="value">₹{{ total_amount }}</div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    const { jsPDF } = window.jspdf || {};
+    const btn = document.getElementById('downloadPdf');
+    if (btn) {
+      btn.addEventListener('click', async function () {
+        btn.disabled = true;
+        const originalText = btn.textContent;
+        btn.textContent = 'Preparing PDF...';
+        const invoice = document.getElementById('invoice');
+
+        try {
+          const canvas = await html2canvas(invoice, { scale: 2, useCORS: true, scrollY: -window.scrollY });
+          const imgData = canvas.toDataURL('image/png');
+
+          const pdf = new jsPDF('p', 'pt', 'a4');
+          const pageWidth = pdf.internal.pageSize.getWidth();
+          const imgHeight = canvas.height * pageWidth / canvas.width;
+          pdf.addImage(imgData, 'PNG', 0, 0, pageWidth, imgHeight);
+          pdf.save('AgriIndustries_Invoice_{{ invoice_number }}.pdf');
+
+          // Redirect to My Orders after a short delay
+          setTimeout(() => {
+            window.location.href = "{% url 'my_orders' %}";
+          }, 2000);
+        } catch (error) {
+          console.error('PDF Generation Error:', error);
+          alert('Failed to generate PDF. Please try again.');
+          btn.textContent = originalText;
+          btn.disabled = false;
+        }
+      });
+    }
+  </script>
+</body>
+
+</html>

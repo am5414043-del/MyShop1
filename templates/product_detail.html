@@ -1,0 +1,700 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block head %}
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+    /* Existing CSS remains unchanged */
+    .product-container {
+        display: flex;
+        flex-wrap: wrap;
+        padding: 20px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        margin: 20px auto;
+        max-width: 1000px;
+    }
+
+    .product-image {
+        flex: 1;
+        min-width: 300px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+    }
+
+    .product-image img {
+        max-width: 100%;
+        border-radius: 10px;
+        transition: transform 0.4s ease;
+        cursor: zoom-in;
+    }
+
+    .product-image img:hover {
+        transform: scale(1.2);
+    }
+
+    .product-details {
+        flex: 1;
+        padding: 20px;
+    }
+
+    .product-details h1 {
+        font-size: 26px;
+        margin-bottom: 10px;
+        font-weight: 700;
+    }
+
+    .rating {
+        color: #FFD700;
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+
+    .price {
+        font-size: 22px;
+        color: green;
+        font-weight: bold;
+    }
+
+    .original-price {
+        text-decoration: line-through;
+        color: #888;
+        margin-left: 10px;
+    }
+
+    .discount {
+        color: red;
+        font-weight: bold;
+        margin-left: 10px;
+    }
+
+    .quantity-section {
+        margin-top: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .quantity-section input {
+        width: 70px;
+        padding: 6px;
+        font-size: 16px;
+        text-align: center;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+    }
+
+    .total-amount {
+        margin-top: 10px;
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .buttons {
+        margin-top: 20px;
+        display: flex;
+        gap: 12px;
+    }
+
+    .buttons button {
+        flex: 1;
+        padding: 12px 0;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+        border-radius: 8px;
+        color: white;
+        transition: 0.3s;
+    }
+
+    .add-cart {
+        background: #FF8C00;
+    }
+
+    .pay-now {
+        background: #4CAF50;
+    }
+
+    .buttons button:hover {
+        opacity: 0.85;
+    }
+
+    /* Features Section */
+    .features {
+        margin-top: 25px;
+        border-top: 1px solid #ddd;
+        padding-top: 20px;
+        text-align: center;
+    }
+
+    .feature-icons {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+        gap: 15px;
+    }
+
+    .feature-icons div {
+        text-align: center;
+        flex: 1 1 100px;
+    }
+
+    .feature-icons img {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        padding: 10px;
+        background: #fff;
+        border: 2px solid #ddd;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        object-fit: contain;
+        transition: all 0.3s ease;
+    }
+
+    .feature-icons img:hover {
+        transform: scale(1.1);
+        background: #f0f0f0;
+    }
+
+    .feature-icons p {
+        font-size: 14px;
+        color: #0056A6;
+        font-weight: 600;
+        margin-top: 8px;
+    }
+
+    .feature-list {
+        list-style: none;
+        padding: 0;
+        display: inline-block;
+        text-align: left;
+        margin-top: 15px;
+    }
+
+    .feature-list li {
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+
+    .feature-list li::before {
+        content: "●";
+        color: green;
+        font-weight: bold;
+        margin-right: 8px;
+    }
+
+    .feature-list a {
+        color: #1E90FF;
+        text-decoration: underline;
+    }
+
+    /* Modern Bill Modal */
+    #billModal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        animation: fadeIn 0.3s ease;
+    }
+
+    #billModal.active {
+        display: flex;
+    }
+
+    #billModal .modal-content {
+        background: linear-gradient(135deg, #ffffff, #f1f1f8);
+        border-radius: 20px;
+        padding: 25px 30px;
+        width: 95%;
+        max-width: 500px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+        text-align: center;
+        animation: scaleUp 0.3s ease;
+        border: 2px solid #4CAF50;
+    }
+
+    #billModal h2 {
+        color: #333;
+        margin-bottom: 20px;
+        font-size: 24px;
+    }
+
+    #billModal table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+
+    #billModal th,
+    #billModal td {
+        border-bottom: 1px solid #ddd;
+        padding: 12px;
+        text-align: center;
+    }
+
+    #billModal th {
+        background: #e8f5e9;
+        font-weight: bold;
+    }
+
+    #billModal td {
+        background: #fff;
+    }
+
+    #billModal button {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        margin: 5px;
+    }
+
+    #cancelBtn {
+        background: #f44336;
+        color: white;
+    }
+
+    #cancelBtn:hover {
+        background: #d32f2f;
+    }
+
+    #payNowBtn {
+        background: #4caf50;
+        color: white;
+    }
+
+    #payNowBtn:hover {
+        background: #388e3c;
+    }
+
+    #codBtn {
+        background: #1E90FF;
+        color: white;
+    }
+
+    #codBtn:hover {
+        background: #0c7cd5;
+    }
+
+    /* Confirmation Modal */
+    #confirmModal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+        animation: fadeIn 0.3s ease;
+    }
+
+    #confirmModal.active {
+        display: flex;
+    }
+
+    #confirmModal .modal-content {
+        background: #fff;
+        border-radius: 20px;
+        padding: 25px 30px;
+        width: 95%;
+        max-width: 400px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+        text-align: center;
+        animation: scaleUp 0.3s ease;
+        border: 2px solid #1E90FF;
+    }
+
+    #confirmModal h2 {
+        color: #333;
+        margin-bottom: 20px;
+        font-size: 22px;
+    }
+
+    #confirmModal p {
+        margin-bottom: 20px;
+        font-size: 16px;
+    }
+
+    #confirmModal button {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        margin: 5px;
+    }
+
+    #confirmCancelBtn {
+        background: #f44336;
+        color: white;
+    }
+
+    #confirmCancelBtn:hover {
+        background: #d32f2f;
+    }
+
+    #confirmProceedBtn {
+        background: #1E90FF;
+        color: white;
+    }
+
+    #confirmProceedBtn:hover {
+        background: #0c7cd5;
+    }
+
+    /* Success Modal */
+    #successModal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        justify-content: center;
+        align-items: center;
+        z-index: 10001;
+        animation: fadeIn 0.3s ease;
+    }
+
+    #successModal.active {
+        display: flex;
+    }
+
+    #successModal .modal-content {
+        background: #fff;
+        border-radius: 20px;
+        padding: 30px;
+        text-align: center;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+        animation: scaleUp 0.3s ease;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes scaleUp {
+        from {
+            transform: scale(0.9);
+            opacity: 0;
+        }
+
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    @media(max-width: 768px) {
+        .product-container {
+            flex-direction: column;
+            padding: 15px;
+        }
+
+        .buttons {
+            flex-direction: column;
+        }
+    }
+
+    .pay-now {
+        display: inline-block;
+        background: #0d47a1;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .pay-now:hover {
+        background: #08306b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="product-container">
+    <div class="product-image">
+        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+    </div>
+    <div class="product-details">
+        <h1>{{ product.name }}</h1>
+        <div class="rating">⭐⭐⭐⭐☆ (4.0)</div>
+        <div>
+            <span class="price">₹<span id="unitPrice">{{ product.discounted_price }}</span></span>
+            <span class="original-price">₹{{ product.original_price }}</span>
+            <span class="discount">{{ product.discount }}% Off</span>
+        </div>
+        <p style="margin-top: 15px;">Inclusive of all taxes. Free delivery available.</p>
+        <div class="quantity-section">
+            <label for="quantity">Quantity:</label>
+            <input type="number" id="quantity" value="1" min="1">
+        </div>
+        <div class="total-amount">
+            Total: ₹<span id="totalAmount">{{ product.discounted_price }}</span>
+        </div>
+        <div class="buttons">
+            <button class="add-cart">Add to Cart</button>
+            <button class="pay-now" onclick="openOrderSummary()">Buy Now</button>
+        </div>
+        <div class="features">
+            <div class="feature-icons">
+                <div>
+                    <img src="{% static 'images/icon-cod.jpg' %}" alt="Pay on Delivery">
+                    <p>Pay On Delivery</p>
+                </div>
+                <div>
+                    <img src="{% static 'images/icon-return.jpg' %}" alt="48 Hours returnable">
+                    <p>48 Hours Return</p>
+                </div>
+                <div>
+                    <img src="{% static 'images/icon-delivery.png' %}" alt="AgriBegri Delivered">
+                    <p>Agri Agri Delivered</p>
+                </div>
+                <div>
+                    <img src="{% static 'images/icon-courier.png' %}" alt="Shipping Through Courier">
+                    <p>Courier Shipping</p>
+                </div>
+            </div>
+            <ul class="feature-list">
+                <li>Inclusive of all taxes</li>
+                <li>Pay online and get Rs. 30 Cash Discount</li>
+                <li>Pay 10% advance and get Rs. 15 Cash Discount. Call on <a href="tel:7065060162">7065060162</a></li>
+                <li>Please call us on <a href="tel:9016760339">9016760339</a> for bulk quantity order</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Order Summary Modal -->
+<div id="billModal">
+    <div class="modal-content">
+        <h2>Order Summary</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Unit ₹</th>
+                    <th>Total ₹</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td id="billProductName">-</td>
+                    <td id="billQuantity">1</td>
+                    <td id="billUnitPrice">{{ product.discounted_price }}</td>
+                    <td id="billTotal">{{ product.discounted_price }}</td>
+                </tr>
+            </tbody>
+        </table>
+        <div style="margin-top:15px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <button id="cancelBtn">Cancel</button>
+            <button id="payNowBtn">Pay Now</button>
+            <button id="codBtn">Cash on Delivery</button>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal">
+    <div class="modal-content">
+        <h2>Confirm Cash on Delivery</h2>
+        <p>Are you sure you want to place this order with Cash on Delivery?</p>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <button id="confirmCancelBtn">Cancel</button>
+            <button id="confirmProceedBtn">Confirm Order</button>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden Form for Order Confirmation -->
+<form id="hiddenOrderForm" action="{% url 'confirm_order' %}" method="post" style="display:none;">
+    {% csrf_token %}
+    <input type="hidden" name="category" id="hiddenCategory">
+    <input type="hidden" name="product_id" id="hiddenProductId">
+    <input type="hidden" name="qty" id="hiddenQty">
+    <input type="hidden" name="payment_method" value="Cash on Delivery">
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    // Quantity & Bill Modal logic unchanged
+    const quantityInput = document.getElementById('quantity');
+    const totalAmount = document.getElementById('totalAmount');
+    const unitPrice = parseFloat(document.getElementById('unitPrice').innerText);
+
+    function updateBillModal() {
+        const qty = parseInt(quantityInput.value) || 1;
+        const total = (unitPrice * qty).toFixed(2);
+        document.getElementById('billProductName').innerText = document.querySelector('.product-details h1').innerText;
+        document.getElementById('billQuantity').innerText = qty;
+        document.getElementById('billUnitPrice').innerText = unitPrice.toFixed(2);
+        document.getElementById('billTotal').innerText = total;
+    }
+
+    quantityInput.addEventListener('input', function () {
+        const qty = parseInt(quantityInput.value) || 1;
+        totalAmount.innerText = (unitPrice * qty).toFixed(2);
+    });
+
+    function openOrderSummary() {
+        updateBillModal();
+        document.getElementById('billModal').classList.add('active');
+    }
+
+    document.getElementById('cancelBtn').addEventListener('click', () => {
+        document.getElementById('billModal').classList.remove('active');
+    });
+
+    document.getElementById('payNowBtn').addEventListener('click', () => {
+        const productId = "{{ product.id }}";
+        const qty = document.getElementById('quantity').value || 1;
+        const category = "{{ product.category }}".replace('_', '');
+        if (!productId || !category) {
+            alert('Error: Product details are missing. Please try again.');
+            return;
+        }
+        const url = `/paynow/${category}/${productId}/${qty}/`;
+        window.location.href = url;
+    });
+
+    document.getElementById('codBtn').addEventListener('click', () => {
+        document.getElementById('billModal').classList.remove('active');
+        document.getElementById('confirmModal').classList.add('active');
+    });
+
+    document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+        document.getElementById('confirmModal').classList.remove('active');
+    });
+
+    document.getElementById('confirmProceedBtn').addEventListener('click', () => {
+        const productId = "{{ product.id }}";
+        const qty = document.getElementById('quantity').value || 1;
+        let category = "{{ product.category }}".replace('_', '').toLowerCase();
+
+        if (!productId || !category) {
+            alert('Error: Product ID or category is missing. Please try again.');
+            return;
+        }
+
+        // Set form values
+        document.getElementById('hiddenCategory').value = category;
+        document.getElementById('hiddenProductId').value = productId;
+        document.getElementById('hiddenQty').value = qty;
+
+        // Submit form
+        document.getElementById('hiddenOrderForm').submit();
+    });
+
+    // Close modals if clicked outside
+    ['billModal', 'confirmModal', 'successModal'].forEach(id => {
+        const modal = document.getElementById(id);
+        if (modal) {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        }
+    });
+
+    // ✅ Add to Cart with SweetAlert + Live Badge Update
+    document.querySelector('.add-cart').addEventListener('click', () => {
+        const productId = "{{ product.id }}";
+        const qty = document.getElementById('quantity').value || 1;
+        let category = "{{ product.category }}".toLowerCase().replace('_', '');
+
+        // Show loading state
+        Swal.fire({
+            title: 'Adding to Cart...',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        const url = `/add-to-cart/${category}/${productId}/${qty}/`;
+
+        fetch(url, {
+            redirect: 'follow',
+            headers: { 'Accept': 'application/json' }
+        })
+            .then(response => {
+                // If redirected to login, go there
+                if (response.redirected && response.url.includes('login')) {
+                    window.location.href = response.url;
+                    return null;
+                }
+                if (response.status === 401) {
+                    window.location.href = '/login/';
+                    return null;
+                }
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    throw new Error('Failed to add to cart');
+                }
+            })
+            .then(data => {
+                if (!data) return;
+
+                // ✅ Update badge immediately without page reload
+                const badge = document.getElementById('cart-badge-count');
+                if (badge) {
+                    badge.textContent = data.cart_count;
+                    badge.style.display = data.cart_count > 0 ? 'flex' : 'none';
+                    // Re-trigger pop animation
+                    badge.style.animation = 'none';
+                    badge.offsetHeight; // force browser reflow
+                    badge.style.animation = 'popIn 0.4s ease-out';
+                }
+
+                // ✅ Show success toast — user stays on product page
+                Swal.fire({
+                    icon: 'success',
+                    title: '🛒 Added to Cart!',
+                    text: `${data.cart_count} item(s) now in your cart.`,
+                    showConfirmButton: true,
+                    confirmButtonText: '🛒 View Cart',
+                    showCancelButton: true,
+                    cancelButtonText: 'Continue Shopping',
+                    confirmButtonColor: '#43a047',
+                    timer: 4000,
+                    timerProgressBar: true,
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = "{% url 'cart_view' %}";
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Error adding to cart:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'Something went wrong while adding to cart.',
+                });
+            });
+    });
+</script>
+{% endblock %}

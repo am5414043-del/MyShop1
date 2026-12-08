@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #a8e6cf, #dcedc1); /* light green gradient */
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            background: #fff;
+            padding: 30px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 400px;
+            max-height: 90vh;   
+            overflow-y: auto;  
+
+            /* Hide scrollbar */
+            scrollbar-width: thin;      /* Firefox */
+            scrollbar-color: transparent transparent; 
+        }
+
+        .container::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;  /* Chrome/Safari/Edge */
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 26px;
+            font-weight: 600;
+            position: relative;
+        }
+
+        h2::after {
+            content: "";
+            width: 50px;
+            height: 3px;
+            background: #388e3c;
+            display: block;
+            margin: 8px auto 0;
+            border-radius: 2px;
+        }
+
+        form p {
+            margin-bottom: 15px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: 0.3s ease;
+            resize: none; /* disable manual resize */
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #388e3c;
+            outline: none;
+            box-shadow: 0 0 10px rgba(56, 142, 60, 0.3);
+            transform: scale(1.02);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #66bb6a, #388e3c);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(56, 142, 60, 0.4);
+        }
+
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(-20px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+
+    </style>
+    <script>
+        // Auto-grow textarea height
+        function autoGrow(el) {
+            el.style.height = "auto"; // reset height
+            el.style.height = (el.scrollHeight) + "px"; // adjust height
+        }
+
+        window.onload = function() {
+            const textarea = document.querySelector("textarea[name='address']");
+            if (textarea) {
+                autoGrow(textarea); // adjust on page load based on existing text
+                textarea.setAttribute("oninput", "autoGrow(this)");
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h2>Edit Profile ✏️</h2>
+        <form method="POST">
+            {% csrf_token %}
+
+            <!-- Render all form fields -->
+            {{ form.full_name.label_tag }}
+            {{ form.full_name }}
+
+            {{ form.username.label_tag }}
+            {{ form.username }}
+
+            {{ form.mobile.label_tag }}
+            {{ form.mobile }}
+
+            {{ form.email.label_tag }}
+            {{ form.email }}
+
+            {{ form.address.label_tag }}
+            <textarea name="address" placeholder="Enter your address...">{{ form.address.value }}</textarea>
+
+            {{ form.city.label_tag }}
+            {{ form.city }}
+
+            {{ form.pincode.label_tag }}
+            {{ form.pincode }}
+
+            {{ form.state.label_tag }}
+            {{ form.state }}
+
+            <button type="submit">💾 Save Changes</button>
+        </form>
+    </div>
+</body>
+</html>
